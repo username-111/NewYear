@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090d18">
+  <title>До Нового года</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --accent: #fff8dc;
+      --muted: rgba(223, 230, 245, 0.68);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 50% 100%, rgba(40, 53, 91, 0.28), transparent 38%),
+        radial-gradient(circle at 15% 15%, rgba(25, 38, 75, 0.16), transparent 28%),
+        linear-gradient(145deg, #070a12 0%, #0b1020 55%, #080b14 100%);
+      color: var(--accent);
+    }
+
+    .lights {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .light {
+      --size: 24px;
+      --glow: rgba(255, 214, 120, 0.55);
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: radial-gradient(circle,
+        rgba(255, 255, 255, 0.95) 0 8%,
+        rgba(255, 230, 150, 0.82) 12%,
+        var(--glow) 24%,
+        transparent 68%);
+      filter: blur(var(--blur, 2px));
+      opacity: var(--opacity, 0.5);
+      transform: scale(var(--scale, 1));
+      animation: twinkle var(--duration, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+      will-change: opacity, transform, filter;
+    }
+
+    .timer-wrap {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      padding: clamp(18px, 4vmin, 64px);
+    }
+
+    .timer-panel {
+      display: grid;
+      justify-items: center;
+      width: min(92vw, 1500px);
+      padding: clamp(16px, 2.8vmin, 42px) clamp(12px, 2.5vmin, 36px);
+      border-radius: clamp(18px, 2.2vw, 34px);
+      background: rgba(8, 12, 25, 0.42);
+      box-shadow:
+        0 24px 80px rgba(0, 0, 0, 0.22),
+        inset 0 0 40px rgba(255, 255, 255, 0.012);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .heading {
+      margin: 0 0 clamp(10px, 1.7vmin, 24px);
+      color: rgba(238, 241, 249, 0.78);
+      font-size: clamp(16px, 2.1vmin, 32px);
+      font-weight: 400;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(7, auto);
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      white-space: nowrap;
+    }
+
+    .unit {
+      display: grid;
+      justify-items: center;
+      min-width: 0;
+    }
+
+    .value {
+      display: block;
+      min-width: 2.05em;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum";
+      font-size: min(17vh, 14vw);
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: -0.055em;
+      text-align: center;
+      text-shadow:
+        0 0 22px rgba(255, 247, 211, 0.08),
+        0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .label {
+      margin-top: clamp(8px, 1.2vmin, 16px);
+      color: var(--muted);
+      font-size: clamp(10px, 1.15vmin, 18px);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .separator {
+      align-self: start;
+      margin-top: -0.06em;
+      color: rgba(255, 248, 220, 0.42);
+      font-size: min(13vh, 10vw);
+      font-weight: 300;
+      line-height: 0.92;
+      padding: 0 clamp(2px, 0.7vw, 12px);
+    }
+
+    .year {
+      margin: clamp(12px, 2vmin, 28px) 0 0;
+      color: rgba(223, 230, 245, 0.48);
+      font-size: clamp(13px, 1.5vmin, 22px);
+      letter-spacing: 0.32em;
+    }
+
+    @keyframes twinkle {
+      0% {
+        opacity: calc(var(--opacity, 0.5) * 0.35);
+        transform: scale(calc(var(--scale, 1) * 0.86));
+        filter: blur(calc(var(--blur, 2px) + 1px));
+      }
+      35% {
+        opacity: var(--opacity, 0.5);
+      }
+      70% {
+        opacity: calc(var(--opacity, 0.5) * 0.65);
+      }
+      100% {
+        opacity: min(1, calc(var(--opacity, 0.5) * 1.35));
+        transform: scale(calc(var(--scale, 1) * 1.12));
+        filter: blur(var(--blur, 2px));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .timer-panel {
+        width: 94vw;
+      }
+
+      .countdown {
+        grid-template-columns: repeat(7, auto);
+      }
+
+      .value {
+        min-width: 1.9em;
+        font-size: min(12.5vh, 14vw);
+      }
+
+      .separator {
+        font-size: min(9vh, 8vw);
+        padding-inline: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .light {
+        animation-duration: 0.001ms;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+
+  <main class="timer-wrap">
+    <section class="timer-panel" aria-label="Обратный отсчёт до Нового года">
+      <p class="heading">До нового года осталось</p>
+
+      <div class="countdown" role="timer" aria-live="off">
+        <div class="unit">
+          <span class="value" id="days">00</span>
+          <span class="label">дней</span>
+        </div>
+        <span class="separator" aria-hidden="true">:</span>
+        <div class="unit">
+          <span class="value" id="hours">00</span>
+          <span class="label">часов</span>
+        </div>
+        <span class="separator" aria-hidden="true">:</span>
+        <div class="unit">
+          <span class="value" id="minutes">00</span>
+          <span class="label">минут</span>
+        </div>
+        <span class="separator" aria-hidden="true">:</span>
+        <div class="unit">
+          <span class="value" id="seconds">00</span>
+          <span class="label">секунд</span>
+        </div>
+      </div>
+
+      <p class="year" id="year">2027</p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const lights = document.getElementById("lights");
+      const fields = {
+        days: document.getElementById("days"),
+        hours: document.getElementById("hours"),
+        minutes: document.getElementById("minutes"),
+        seconds: document.getElementById("seconds")
+      };
+      const yearLabel = document.getElementById("year");
+      const colors = [
+        "rgba(255, 215, 117, 0.72)",
+        "rgba(255, 171, 105, 0.58)",
+        "rgba(255, 237, 175, 0.68)",
+        "rgba(186, 208, 255, 0.62)",
+        "rgba(255, 119, 137, 0.48)",
+        "rgba(174, 255, 220, 0.46)"
+      ];
+
+      function isInsideTimerZone(x, y) {
+        return x > 8 && x < 92 && y > 27 && y < 73;
+      }
+
+      function createLights(count) {
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < count; i += 1) {
+          let x;
+          let y;
+
+          do {
+            x = 2 + Math.random() * 96;
+            y = 2 + Math.random() * 96;
+          } while (isInsideTimerZone(x, y));
+
+          const light = document.createElement("span");
+          const size = 10 + Math.pow(Math.random(), 1.7) * 46;
+          const blur = 1.2 + Math.random() * 5.5;
+          const opacity = 0.22 + Math.random() * 0.52;
+          const scale = 0.8 + Math.random() * 1.35;
+
+          light.className = "light";
+          light.style.left = `${x}%`;
+          light.style.top = `${y}%`;
+          light.style.setProperty("--size", `${size}px`);
+          light.style.setProperty("--blur", `${blur}px`);
+          light.style.setProperty("--opacity", opacity.toFixed(2));
+          light.style.setProperty("--scale", scale.toFixed(2));
+          light.style.setProperty("--glow", colors[Math.floor(Math.random() * colors.length)]);
+          light.style.setProperty("--duration", `${5 + Math.random() * 8}s`);
+          light.style.setProperty("--delay", `${-Math.random() * 12}s`);
+          fragment.appendChild(light);
+        }
+
+        lights.replaceChildren(fragment);
+      }
+
+      function getNextNewYear(now) {
+        let year = now.getFullYear();
+        let target = new Date(year + 1, 0, 1, 0, 0, 0);
+
+        if (now.getMonth() === 11 && now.getDate() === 31) {
+          target = new Date(year + 1, 0, 1, 0, 0, 0);
+        }
+
+        if (now >= target) {
+          target = new Date(year + 1, 0, 1, 0, 0, 0);
+        }
+
+        return target;
+      }
+
+      function updateCountdown() {
+        const now = new Date();
+        let target = getNextNewYear(now);
+
+        if (now >= target) {
+          const year = now.getFullYear();
+          target = new Date(year + 1, 0, 1, 0, 0, 0);
+        }
+
+        let remaining = Math.max(0, target.getTime() - now.getTime());
+        const totalSeconds = Math.floor(remaining / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        fields.days.textContent = String(days).padStart(2, "0");
+        fields.hours.textContent = String(hours).padStart(2, "0");
+        fields.minutes.textContent = String(minutes).padStart(2, "0");
+        fields.seconds.textContent = String(seconds).padStart(2, "0");
+        yearLabel.textContent = String(target.getFullYear());
+      }
+
+      const updateLightCount = () => {
+        const area = window.innerWidth * window.innerHeight;
+        const count = Math.max(24, Math.min(64, Math.round(area / 26000)));
+        createLights(count);
+      };
+
+      updateCountdown();
+      updateLightCount();
+
+      let timer = window.setInterval(updateCountdown, 1000);
+      let resizeTimer;
+
+      window.addEventListener("resize", () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(updateLightCount, 180);
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          window.clearInterval(timer);
+        } else {
+          updateCountdown();
+          timer = window.setInterval(updateCountdown, 1000);
+        }
+      });
+
+      document.addEventListener("dblclick", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
