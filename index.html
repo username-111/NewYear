@@ -42,22 +42,13 @@
     }
 
     .light {
-      --size: 24px;
-      --glow: rgba(255, 214, 120, 0.55);
       position: absolute;
-      width: var(--size);
-      height: var(--size);
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: radial-gradient(circle,
-        rgba(255, 255, 255, 0.95) 0 8%,
-        rgba(255, 230, 150, 0.82) 12%,
-        var(--glow) 24%,
-        transparent 68%);
-      filter: blur(var(--blur, 2px));
-      opacity: var(--opacity, 0.5);
-      transform: scale(var(--scale, 1));
-      animation: twinkle var(--duration, 7s) ease-in-out var(--delay, 0s) infinite alternate;
-      will-change: opacity, transform, filter;
+      background: radial-gradient(circle, white 0 8%, #ffe696 12%, #ffd778 24%, transparent 68%);
+      opacity: 0.5;
+      will-change: opacity, transform;
     }
 
     .timer-wrap {
@@ -149,25 +140,6 @@
       letter-spacing: 0.32em;
     }
 
-    @keyframes twinkle {
-      0% {
-        opacity: calc(var(--opacity, 0.5) * 0.35);
-        transform: scale(calc(var(--scale, 1) * 0.86));
-        filter: blur(calc(var(--blur, 2px) + 1px));
-      }
-      35% {
-        opacity: var(--opacity, 0.5);
-      }
-      70% {
-        opacity: calc(var(--opacity, 0.5) * 0.65);
-      }
-      100% {
-        opacity: min(1, calc(var(--opacity, 0.5) * 1.35));
-        transform: scale(calc(var(--scale, 1) * 1.12));
-        filter: blur(var(--blur, 2px));
-      }
-    }
-
     @media (max-width: 700px) {
       .timer-panel {
         width: 94vw;
@@ -188,11 +160,6 @@
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .light {
-        animation-duration: 0.001ms;
-      }
-    }
   </style>
 </head>
 <body>
@@ -238,6 +205,7 @@
         seconds: document.getElementById("seconds")
       };
       const yearLabel = document.getElementById("year");
+      const animatedLights = [];
       const colors = [
         "rgba(255, 215, 117, 0.72)",
         "rgba(255, 171, 105, 0.58)",
@@ -253,6 +221,7 @@
 
       function createLights(count) {
         const fragment = document.createDocumentFragment();
+        animatedLights.length = 0;
 
         for (let i = 0; i < count; i += 1) {
           let x;
@@ -268,21 +237,43 @@
           const blur = 1.2 + Math.random() * 5.5;
           const opacity = 0.22 + Math.random() * 0.52;
           const scale = 0.8 + Math.random() * 1.35;
+          const glow = colors[Math.floor(Math.random() * colors.length)];
 
           light.className = "light";
           light.style.left = `${x}%`;
           light.style.top = `${y}%`;
-          light.style.setProperty("--size", `${size}px`);
-          light.style.setProperty("--blur", `${blur}px`);
-          light.style.setProperty("--opacity", opacity.toFixed(2));
-          light.style.setProperty("--scale", scale.toFixed(2));
-          light.style.setProperty("--glow", colors[Math.floor(Math.random() * colors.length)]);
-          light.style.setProperty("--duration", `${5 + Math.random() * 8}s`);
-          light.style.setProperty("--delay", `${-Math.random() * 12}s`);
+          light.style.width = `${size}px`;
+          light.style.height = `${size}px`;
+          light.style.filter = `blur(${blur}px)`;
+          light.style.opacity = opacity.toFixed(2);
+          light.style.transform = `scale(${scale.toFixed(2)})`;
+          light.style.background =
+            `radial-gradient(circle, rgba(255,255,255,.95) 0 8%, rgba(255,230,150,.82) 12%, ${glow} 24%, transparent 68%)`;
+          animatedLights.push({
+            element: light,
+            opacity,
+            scale,
+            phase: Math.random() * Math.PI * 2,
+            period: 5000 + Math.random() * 8000
+          });
           fragment.appendChild(light);
         }
 
         lights.replaceChildren(fragment);
+      }
+
+      function updateLights() {
+        const now = Date.now();
+
+        for (let i = 0; i < animatedLights.length; i += 1) {
+          const light = animatedLights[i];
+          const progress = (Math.sin((now / light.period) * Math.PI * 2 + light.phase) + 1) / 2;
+          const opacity = light.opacity * (0.42 + progress * 0.78);
+          const scale = light.scale * (0.92 + progress * 0.16);
+
+          light.element.style.opacity = opacity.toFixed(2);
+          light.element.style.transform = `scale(${scale.toFixed(2)})`;
+        }
       }
 
       function getNextNewYear(now) {
@@ -331,8 +322,10 @@
 
       updateCountdown();
       updateLightCount();
+      updateLights();
 
       let timer = window.setInterval(updateCountdown, 1000);
+      let lightTimer = window.setInterval(updateLights, 100);
       let resizeTimer;
 
       window.addEventListener("resize", () => {
@@ -343,9 +336,12 @@
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
           window.clearInterval(timer);
+          window.clearInterval(lightTimer);
         } else {
           updateCountdown();
+          updateLights();
           timer = window.setInterval(updateCountdown, 1000);
+          lightTimer = window.setInterval(updateLights, 100);
         }
       });
 
